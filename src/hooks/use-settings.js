@@ -1,14 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SETTINGS_DEFAULTS } from "@/lib/settings-defaults";
 
-const DEFAULTS = {
-  selfRealisationVideoUrl: "https://www.youtube.com/watch?v=3395oxkxrxg",
-  weeklyYoutubeUrl: "",
-  socialYoutubeUrl: "",
-  socialFacebookUrl: "https://www.facebook.com/share/1CW5dHLMyL/",
-  socialInstagramUrl: "https://www.instagram.com/rahurisahajyoga?igsh=eHcwZWl0dXpwbjM5",
-};
+const DEFAULTS = SETTINGS_DEFAULTS;
 
 let cache = null;
 let inflight = null;
@@ -44,5 +39,5 @@ export function useSettings() {
   return { settings, loaded };
 }
 
-// Utility for other files that want the raw defaults
-export const SETTINGS_DEFAULTS = DEFAULTS;
+// Re-exported for files that already import the defaults from here
+export { SETTINGS_DEFAULTS };

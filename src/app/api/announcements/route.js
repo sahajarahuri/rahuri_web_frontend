@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import clientPromise from "@/lib/mongodb";
 import { ObjectId } from "mongodb";
 import { jwtVerify } from "jose";
+import { sanitizeContacts } from "@/lib/settings-defaults";
 
 async function verifyToken(request) {
   const token = request.headers.get("Authorization")?.split(" ")[1];
@@ -59,6 +60,7 @@ export async function POST(request) {
     pinned: !!data.pinned,
     active: data.active !== false,
     media: Array.isArray(data.media) ? data.media : [],
+    contacts: sanitizeContacts(data.contacts),
     createdAt: now,
     updatedAt: now,
   };
@@ -81,6 +83,8 @@ export async function PUT(request) {
       { status: 413 }
     );
   }
+
+  if ("contacts" in data) data.contacts = sanitizeContacts(data.contacts);
 
   const client = await clientPromise;
   const db = client.db("sahaja_yoga");

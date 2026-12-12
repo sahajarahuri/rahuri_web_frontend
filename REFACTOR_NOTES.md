@@ -6,15 +6,17 @@ Complete refactor: the Announcements module (photo/video/link/YouTube, admin-man
 
 Go to `/edit`, sign in, and you'll see six tabs:
 
-- **Announcements** — programs, pujas, news. Photos (auto-compressed, stored free in MongoDB), videos, YouTube links, external links — any combination, per announcement.
+- **Announcements** — programs, pujas, news (the homepage "Upcoming programmes" section). Create, edit, hide or delete. Photos (auto-compressed, stored free in MongoDB), videos, YouTube links, external links — any combination, per announcement. Each announcement can also carry **contact persons** (name in English, optional Marathi name, phone), shown on the homepage as tap-to-call links.
 - **Sessions** — meditation-session cards (unchanged from the original build).
 - **Page Content** — bilingual English + Marathi text (relabeled from "Hindi" — the script in the data was always Marathi).
 - **Resources** — links & sacred resources (unchanged).
 - **Testimonials** — kept in the admin for future use, though the public "Seekers speak" section has been removed from the homepage per request.
-- **Site Settings** — five URLs that drive the whole site's action buttons and footer:
+- **Site Settings** — URLs that drive the whole site's action buttons and footer, plus contacts and the programmes heading:
   - **Weekly Thursday YouTube URL** — powers "Join this Thursday" / "Join virtual session". Update it each Thursday morning.
   - **Self-realisation video URL** — opened by "Experience self-realisation, freely given" on the homepage. Defaults to a Hindi-language guided self-realisation session by Shri Mataji.
   - **YouTube / Facebook / Instagram URLs** — shown in the footer if set; hidden if blank. Facebook and Instagram are pre-filled.
+  - **Contact persons (footer)** — list of name / Marathi name / phone, shown as a "Contact · संपर्क" column in the footer. The column is hidden when the list is empty.
+  - **"Upcoming programmes" section heading** — eyebrow, title and lead line, in English and Marathi. An empty field falls back to the default wording.
 
 A one-page printable guide is in `ADMIN_WALKTHROUGH.html`.
 
@@ -102,7 +104,8 @@ Every public-facing section now carries both languages:
 
 ## 7. Database — two new collections
 
-- `siteSettings` — single document (`_id: "main"`) with the five URLs
+- `siteSettings` — single document (`_id: "main"`) with the URLs, the `upcoming*` heading strings, and `contacts: [{ name, nameMr, phone }]`
+- `announcements` — each document may also have `contacts: [{ name, nameMr, phone }]` (missing on older documents; treated as empty)
 - `testimonials` — one document per testimonial (admin tab still works, just not shown publicly)
 
 No migration needed for existing `users`, `sessions`, `content`, or `schedule` collections.
@@ -130,6 +133,16 @@ Change the default password in `create-admin.js` and re-run before going live.
 - Drag-and-drop multi-photo upload (current: button + file picker, one at a time)
 - Autosave for in-progress announcement drafts
 - A real admin-driven hero photo manager (currently the 6 gallery photos are hardcoded filenames)
-- Contact form doesn't send messages yet (static form, unchanged from the original build)
+- Contact form doesn't send messages yet (static form, unchanged from the original build). The six phone numbers hardcoded in the unused `Contact.jsx` are not migrated automatically — enter them, with names, under Site Settings → Contact persons.
 - If a legitimately licensed chakra chart is obtained later, swap it into `About.jsx` per §4
 - Native-speaker review of the Marathi translations added in §5
+
+## 10. Contacts & editable "Upcoming programmes" (update)
+
+- `src/lib/settings-defaults.js` — **new.** Single source for site-settings defaults (used by the settings API, `use-settings` hook and Site Settings tab), plus `sanitizeContacts()` (server-side cleaning: strings only, trimmed, empty rows dropped, max 20) and `telHref()`.
+- `src/components/admin/ContactsEditor.jsx` — **new.** Reusable add / reorder / remove list for contact persons; used in Site Settings and in the announcement editor.
+- `src/app/api/settings/route.js` — accepts `contacts` and the `upcoming*` heading strings.
+- `src/app/api/announcements/route.js` — stores sanitised `contacts` on create and update.
+- `src/components/Announcements.jsx` — heading comes from Site Settings; each programme shows its contact persons.
+- `src/components/Footer.jsx` — adds the "Contact · संपर्क" column when contacts are set.
+- No migration needed: older documents without `contacts` simply show none.

@@ -9,11 +9,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import {
   Plus, Trash2, Edit2, Save, X, Pin, PinOff, Eye, EyeOff,
-  Megaphone, Calendar as CalendarIcon, AlertCircle,
+  Megaphone, Calendar as CalendarIcon, AlertCircle, Phone,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { DatePicker } from "@/components/ui/date-picker";
 import MediaInput from "./MediaInput";
+import ContactsEditor from "./ContactsEditor";
 
 const emptyDraft = () => ({
   titleEn: "",
@@ -24,6 +25,7 @@ const emptyDraft = () => ({
   pinned: false,
   active: true,
   media: [],
+  contacts: [],
 });
 
 const AnnouncementsManager = () => {
@@ -132,6 +134,7 @@ const AnnouncementsManager = () => {
             <li>Photos are auto-compressed — just pick from your phone or computer.</li>
             <li>For YouTube, paste any youtube.com or youtu.be link; the player appears automatically.</li>
             <li>Set "Active = off" to hide an old announcement without deleting it.</li>
+            <li>Add a contact person (name + phone) so seekers know whom to call about the programme.</li>
           </ul>
         </div>
       </div>
@@ -196,6 +199,7 @@ const AnnouncementsManager = () => {
                     pinned: !!it.pinned,
                     active: it.active !== false,
                     media: Array.isArray(it.media) ? it.media : [],
+                    contacts: Array.isArray(it.contacts) ? it.contacts : [],
                   });
                 }}
                 onDelete={() => remove(it._id)}
@@ -306,6 +310,22 @@ function DraftEditor({ draft, setDraft, onCancel, onSave, saveLabel, titleLabel 
             onChange={(v) => setDraft({ ...draft, active: v })}
             onIcon={Eye}
             offIcon={EyeOff}
+          />
+        </div>
+
+        {/* Contact persons */}
+        <div className="border-t border-border/60 pt-5 space-y-3">
+          <div>
+            <h4 className="font-bold text-foreground flex items-center gap-1.5">
+              <Phone className="h-4 w-4 text-primary" /> Contact persons (optional)
+            </h4>
+            <p className="text-sm text-muted-foreground">
+              Who to call about this programme. Shown on the homepage with tap-to-call numbers.
+            </p>
+          </div>
+          <ContactsEditor
+            value={draft.contacts}
+            onChange={(contacts) => setDraft({ ...draft, contacts })}
           />
         </div>
 
@@ -426,6 +446,11 @@ function AnnouncementCard({ item, onEdit, onDelete }) {
               {mediaSummary.video > 0 && <span>🎬 {mediaSummary.video}</span>}
               {mediaSummary.youtube > 0 && <span>▶ {mediaSummary.youtube}</span>}
               {mediaSummary.link > 0 && <span>🔗 {mediaSummary.link}</span>}
+              {item.contacts?.length > 0 && (
+                <span className="inline-flex items-center gap-1">
+                  <Phone className="h-3 w-3" /> {item.contacts.length}
+                </span>
+              )}
             </div>
             {item.descriptionEn && (
               <p className="text-sm text-muted-foreground line-clamp-2 mt-2">

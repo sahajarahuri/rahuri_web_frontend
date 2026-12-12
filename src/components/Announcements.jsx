@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
-  Calendar, ExternalLink, Play, X, ChevronLeft, ChevronRight, Pin,
+  Calendar, ExternalLink, Play, X, ChevronLeft, ChevronRight, Pin, Phone,
 } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
 import {
@@ -11,10 +11,13 @@ import {
   youTubeThumbnail,
   normaliseUrl,
 } from "@/lib/media-utils";
+import { telHref } from "@/lib/settings-defaults";
+import { useSettings } from "@/hooks/use-settings";
 
 export default function Announcements() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { settings } = useSettings();
 
   useEffect(() => {
     (async () => {
@@ -39,12 +42,12 @@ export default function Announcements() {
 
       <div className="max-w-4xl mx-auto px-5 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrowEn="At our centre"
-          eyebrowMr="आमच्या केंद्रात"
-          titleEn="Upcoming programmes"
-          titleMr="आगामी कार्यक्रम"
-          leadEn="Pujas, meditations, gatherings — kept here for all seekers."
-          leadMr="पूजा, ध्यान, संमेलने — सर्व साधकांसाठी येथे ठेवलेले."
+          eyebrowEn={settings.upcomingEyebrowEn}
+          eyebrowMr={settings.upcomingEyebrowMr}
+          titleEn={settings.upcomingTitleEn}
+          titleMr={settings.upcomingTitleMr}
+          leadEn={settings.upcomingLeadEn}
+          leadMr={settings.upcomingLeadMr}
           className="mb-16"
         />
 
@@ -64,6 +67,7 @@ function AnnouncementItem({ item, index }) {
   const videos = media.filter((m) => m.kind === "video" && m.src);
   const youtubes = media.filter((m) => m.kind === "youtube" && m.src);
   const links = media.filter((m) => m.kind === "link" && m.src);
+  const contacts = (item.contacts || []).filter((c) => c.name || c.nameMr || c.phone);
 
   return (
     <motion.article
@@ -145,6 +149,39 @@ function AnnouncementItem({ item, index }) {
       {photos.length > 0 && (
         <div className="mt-8">
           <PhotoGallery photos={photos} />
+        </div>
+      )}
+
+      {contacts.length > 0 && (
+        <div className="mt-8 pt-6" style={{ borderTop: "1px solid hsl(var(--border))" }}>
+          <p className="text-[11px] uppercase tracking-[0.18em] text-[hsl(var(--brass-deep))] mb-3">
+            For details, contact
+            <span className="marathi normal-case tracking-normal"> · संपर्क</span>
+          </p>
+          <ul className="grid sm:grid-cols-2 gap-x-8 gap-y-3 m-0 p-0 list-none">
+            {contacts.map((c, i) => (
+              <li key={i} className="flex items-start gap-3">
+                <Phone className="h-[15px] w-[15px] mt-1 shrink-0 text-[hsl(var(--brass))]" aria-hidden />
+                <div className="min-w-0">
+                  {(c.name || c.nameMr) && (
+                    <p className="text-[15px] text-foreground leading-snug m-0">
+                      {c.name}
+                      {c.name && c.nameMr && " · "}
+                      {c.nameMr && <span className="marathi">{c.nameMr}</span>}
+                    </p>
+                  )}
+                  {c.phone && (
+                    <a
+                      href={telHref(c.phone)}
+                      className="text-[14px] text-primary hover:underline underline-offset-4"
+                    >
+                      {c.phone}
+                    </a>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 

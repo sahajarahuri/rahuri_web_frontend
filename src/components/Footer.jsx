@@ -1,8 +1,9 @@
 "use client";
 
-import { MapPin, Youtube, Facebook, Instagram, Globe, ArrowUp, ArrowUpRight } from "lucide-react";
+import { MapPin, Youtube, Facebook, Instagram, Globe, ArrowUp, ArrowUpRight, Phone } from "lucide-react";
 import { useSettings } from "@/hooks/use-settings";
 import { BHUMI } from "@/lib/site";
+import { telHref } from "@/lib/settings-defaults";
 
 const NAV = [
   { href: "#about", en: "About", mr: "आमच्याविषयी" },
@@ -33,6 +34,10 @@ const Footer = () => {
     { url: settings.socialInstagramUrl, label: "Instagram" },
     { url: "https://www.sahajayoga.org", label: "Global Foundation" },
   ].filter((s) => s.url);
+
+  const contacts = (settings.contacts || []).filter(
+    (c) => c && (c.name || c.nameMr || c.phone)
+  );
 
   const toTop = (e) => {
     e.preventDefault();
@@ -93,8 +98,12 @@ const Footer = () => {
           aria-hidden
         />
 
-        {/* Where · What · Elsewhere */}
-        <div className="grid md:grid-cols-3 gap-10 md:gap-12">
+        {/* Where · Contact · What · Elsewhere */}
+        <div
+          className={`grid gap-10 md:gap-12 ${
+            contacts.length > 0 ? "md:grid-cols-2 lg:grid-cols-4" : "md:grid-cols-3"
+          }`}
+        >
           <div>
             <h3
               className="text-[11px] uppercase tracking-[0.22em] mb-5"
@@ -153,6 +162,50 @@ const Footer = () => {
               </div>
             </div>
           </div>
+
+          {contacts.length > 0 && (
+            <div>
+              <h3
+                className="text-[11px] uppercase tracking-[0.22em] mb-5"
+                style={{ color: "#e2bb6e" }}
+              >
+                Contact
+                <span className="marathi normal-case tracking-normal"> · संपर्क</span>
+              </h3>
+              <ul className="space-y-3.5 m-0 p-0 list-none">
+                {contacts.map((c, i) => (
+                  <li key={i} className="flex items-start gap-3">
+                    <Phone
+                      className="h-[15px] w-[15px] shrink-0 mt-1"
+                      style={{ color: "rgba(226,187,110,0.7)" }}
+                      aria-hidden
+                    />
+                    <div className="min-w-0">
+                      {(c.name || c.nameMr) && (
+                        <span
+                          className="block text-[14.5px] leading-snug"
+                          style={{ color: "rgba(242,226,186,0.9)" }}
+                        >
+                          {c.name}
+                          {c.name && c.nameMr && " · "}
+                          {c.nameMr && <span className="marathi">{c.nameMr}</span>}
+                        </span>
+                      )}
+                      {c.phone && (
+                        <a
+                          href={telHref(c.phone)}
+                          className="block text-[13.5px] mt-0.5 transition-colors duration-300 hover:text-[#e2bb6e]"
+                          style={{ color: "rgba(242,226,186,0.65)" }}
+                        >
+                          {c.phone}
+                        </a>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <div>
             <h3

@@ -5,16 +5,12 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Save, Youtube, Video as VideoIcon, Facebook, Instagram, Link2, Info } from "lucide-react";
+import { Save, Youtube, Facebook, Instagram, Link2, Info, Phone, CalendarDays } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { SETTINGS_DEFAULTS } from "@/lib/settings-defaults";
+import ContactsEditor from "./ContactsEditor";
 
-const DEFAULTS = {
-  selfRealisationVideoUrl: "https://www.youtube.com/watch?v=3395oxkxrxg",
-  weeklyYoutubeUrl: "",
-  socialYoutubeUrl: "",
-  socialFacebookUrl: "https://www.facebook.com/share/1CW5dHLMyL/",
-  socialInstagramUrl: "https://www.instagram.com/rahurisahajyoga?igsh=eHcwZWl0dXpwbjM5",
-};
+const DEFAULTS = SETTINGS_DEFAULTS;
 
 export default function SiteSettingsManager() {
   const { toast } = useToast();
@@ -66,7 +62,7 @@ export default function SiteSettingsManager() {
           <Link2 className="h-5 w-5 text-primary" /> Site settings
         </h2>
         <p className="text-sm text-muted-foreground">
-          Website-wide links. Change any of these here and they update everywhere on the site instantly.
+          Website-wide links, contact persons and the "Upcoming programmes" heading. Change any of these here and they update everywhere on the site instantly.
         </p>
       </div>
 
@@ -146,6 +142,44 @@ export default function SiteSettingsManager() {
         </CardContent>
       </Card>
 
+      <Card className="rounded-2xl">
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <Phone className="h-4 w-4 text-primary" /> Contact persons (footer)
+          </CardTitle>
+          <CardDescription>
+            Shown in the footer under "Contact · संपर्क". Each number becomes a tap-to-call link on phones. Leave the list empty to hide the column.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ContactsEditor
+            value={values.contacts}
+            onChange={(v) => set("contacts", v)}
+          />
+        </CardContent>
+      </Card>
+
+      <Card className="rounded-2xl">
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <CalendarDays className="h-4 w-4 text-primary" /> "Upcoming programmes" section heading
+          </CardTitle>
+          <CardDescription>
+            The heading above the announcements on the homepage. The programmes themselves are managed in the Announcements tab.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <div className="grid md:grid-cols-2 gap-4">
+            <Field label="Small line above (English)" value={values.upcomingEyebrowEn} onChange={(v) => set("upcomingEyebrowEn", v)} loaded={loaded} />
+            <Field label="Small line above (Marathi)" value={values.upcomingEyebrowMr} onChange={(v) => set("upcomingEyebrowMr", v)} loaded={loaded} marathi />
+            <Field label="Title (English)" value={values.upcomingTitleEn} onChange={(v) => set("upcomingTitleEn", v)} loaded={loaded} />
+            <Field label="Title (Marathi)" value={values.upcomingTitleMr} onChange={(v) => set("upcomingTitleMr", v)} loaded={loaded} marathi />
+            <Field label="Line below title (English)" value={values.upcomingLeadEn} onChange={(v) => set("upcomingLeadEn", v)} loaded={loaded} />
+            <Field label="Line below title (Marathi)" value={values.upcomingLeadMr} onChange={(v) => set("upcomingLeadMr", v)} loaded={loaded} marathi />
+          </div>
+        </CardContent>
+      </Card>
+
       <div className="flex justify-end pt-2">
         <Button onClick={save} disabled={saving || !loaded} className="rounded-xl px-6">
           <Save className="h-4 w-4 mr-1.5" />
@@ -156,7 +190,7 @@ export default function SiteSettingsManager() {
   );
 }
 
-function Field({ label, hint, placeholder, value, onChange, loaded, icon }) {
+function Field({ label, hint, placeholder, value, onChange, loaded, icon, marathi }) {
   return (
     <div className="space-y-1.5">
       <Label className="flex items-center gap-1.5 font-semibold text-sm">
@@ -168,7 +202,7 @@ function Field({ label, hint, placeholder, value, onChange, loaded, icon }) {
         value={value || ""}
         onChange={(e) => onChange(e.target.value)}
         disabled={!loaded}
-        className="rounded-xl"
+        className={marathi ? "rounded-xl marathi" : "rounded-xl"}
       />
       {hint && <p className="text-[11px] text-muted-foreground italic">{hint}</p>}
     </div>
